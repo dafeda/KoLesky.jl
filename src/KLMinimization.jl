@@ -1,6 +1,10 @@
 import SparseArrays: sparse, istriu
 import Base.Threads: @threads, threadid, nthreads
 import LinearAlgebra: ldiv!, cholesky!, diag, diagm
+
+# Fallback for maxthreadid on Julia < 1.9
+const _maxthreadid = isdefined(Base.Threads, :maxthreadid) ? Base.Threads.maxthreadid : Base.Threads.nthreads
+
 function _create_U_indices(supernodes::AbstractVector{<:IndexSuperNode{Ti}}) where Ti
     I = Ti[]
     J = Ti[]
@@ -21,11 +25,11 @@ function factorize(𝒢::AbstractCovarianceFunction{Tv}, supernodal_assignment::
     maximum_buffer_U_size = maximum(maximum.(size.(supernodal_assignment.supernodes, 1) .* size.(supernodal_assignment.supernodes, 2)))
     maximum_buffer_m_size = maximum(maximum.(size.(supernodal_assignment.supernodes, 1)))
     # The buffer used to store the lower triangular Cholesky factor that is computed as part of the update
-    buffer_L = [Vector{Tv}(undef, maximum_buffer_L_size) for k = 1 : nthreads()]
+    buffer_L = [Vector{Tv}(undef, maximum_buffer_L_size) for k = 1 : _maxthreadid()]
     # The buffer used to store the columns, in order to to allow for a batched forward/back substitution
-    buffer_U = [Vector{Tv}(undef, maximum_buffer_U_size) for k = 1 : nthreads()]
+    buffer_U = [Vector{Tv}(undef, maximum_buffer_U_size) for k = 1 : _maxthreadid()]
     # The buffer that is used to store the measurements the of supernode
-    buffer_m = [Vector{Tm}(undef, maximum_buffer_m_size) for k = 1 : nthreads()]
+    buffer_m = [Vector{Tm}(undef, maximum_buffer_m_size) for k = 1 : _maxthreadid()]
     I, J = _create_U_indices(supernodal_assignment.supernodes)
     @assert length(I) == length(J)
     # Create the upper triangular matrix U that will store the result
@@ -37,12 +41,13 @@ function factorize(𝒢::AbstractCovarianceFunction{Tv}, supernodal_assignment::
     @threads for node in supernodal_assignment.supernodes
     # for node in supernodal_assignment.supernodes
         # extracting the thread's buffers
+        tid = threadid()
         n_rows = size(node, 1)
         n_columns = size(node, 2)
-        local_buffer_L = reshape(view(buffer_L[threadid()], 1 : n_rows^2), n_rows, n_rows) 
-        local_buffer_U = reshape(view(buffer_U[threadid()], 1 : (n_rows * n_columns)), n_rows, n_columns) 
+        local_buffer_L = reshape(view(buffer_L[tid], 1 : n_rows^2), n_rows, n_rows) 
+        local_buffer_U = reshape(view(buffer_U[tid], 1 : (n_rows * n_columns)), n_rows, n_columns) 
         local_buffer_U .= 0
-        local_buffer_m = view(buffer_m[threadid()], 1 : n_rows)
+        local_buffer_m = view(buffer_m[tid], 1 : n_rows)
         for (ind, i) in enumerate(row_indices(node))
             local_buffer_m[ind] = supernodal_assignment.measurements[i]
         end

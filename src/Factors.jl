@@ -156,7 +156,7 @@ function ExplicitKLFactorization(𝒢::AbstractCovarianceFunction{Tv}, measureme
     P, ℓ, supernodes = ordering_and_sparsity_pattern(x, ρ; lambda, alpha, Tree)
     Ti = eltype(P)
     measurements = collect(measurements)[P]
-    supernodes = IndirectSupernodalAssignment{Ti}(supernodes, measurements)
+    supernodes = IndirectSupernodalAssignment(supernodes, measurements)
     return ExplicitKLFactorization{Tv,Ti,eltype(measurements),typeof(𝒢)}(P, measurements, 𝒢, factorize(𝒢, supernodes))
 end
 
@@ -166,7 +166,7 @@ function ExplicitKLFactorization(𝒢::AbstractCovarianceFunction{Tv}, measureme
     P, ℓ, supernodes = ordering_and_sparsity_pattern(x, ρ, k_neighbors; lambda, alpha, Tree)
     Ti = eltype(P)
     measurements = collect(measurements)[P]
-    supernodes = IndirectSupernodalAssignment{Ti}(supernodes, measurements)
+    supernodes = IndirectSupernodalAssignment(supernodes, measurements)
     return ExplicitKLFactorization{Tv,Ti,eltype(measurements),typeof(𝒢)}(P, measurements, 𝒢, factorize(𝒢, supernodes))
 end
 
@@ -177,7 +177,7 @@ function ExplicitKLFactorization(𝒢::AbstractCovarianceFunction{Tv}, measureme
     P, ℓ, supernodes = ordering_and_sparsity_pattern(x, ρ; lambda, alpha, Tree)
     Ti = eltype(P)
     measurements = collect(measurements)[P]
-    supernodes = IndirectSupernodalAssignment{Ti}(supernodes, measurements)
+    supernodes = IndirectSupernodalAssignment(supernodes, measurements)
     return ExplicitKLFactorization{Tv,Ti,eltype(measurements),typeof(𝒢)}(P, measurements, 𝒢, factorize(𝒢, supernodes))
 end
 
@@ -189,7 +189,7 @@ function ExplicitKLFactorization(𝒢::AbstractCovarianceFunction{Tv}, measureme
     Ti = eltype(P)
     # obtain measurements by concatenation
     measurements = reduce(vcat, collect.(measurements))[P]
-    supernodes = IndirectSupernodalAssignment{Ti}(supernodes, measurements)
+    supernodes = IndirectSupernodalAssignment(supernodes, measurements)
     return ExplicitKLFactorization{Tv,Ti,eltype(measurements),typeof(𝒢)}(P, measurements, 𝒢, factorize(𝒢, supernodes))
 end
 

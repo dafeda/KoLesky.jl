@@ -51,7 +51,7 @@ function point_measurements(x::Matrix; dims=1)
     if dims == 2  
         x = x'
     elseif dims !=1
-        error("keyword argumend \"dims\" should be 1 or 2")
+        error("keyword argument \"dims\" should be 1 or 2")
     end
     d = size(x, 1)
     return [PointMeasurement{d}(SVector{d,Float64}(x[:, k])) for k = 1 : size(x, 2)]
@@ -61,7 +61,7 @@ function point_index_measurements(x::Matrix; dims=1)
     if dims == 2  
         x = x'
     elseif dims !=1
-        error("keyword argumend \"dims\" should be 1 or 2")
+        error("keyword argument \"dims\" should be 1 or 2")
     end
     d = size(x, 1)
     return [PointIndexMeasurement{d}(SVector{d,Float64}(x[:, k]), k) for k = 1 : size(x, 2)]
